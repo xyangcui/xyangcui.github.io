@@ -5,12 +5,9 @@ export { default as FormattedDate } from './FormattedDate.astro';
 export { default as Icon } from './Icon.astro';
 export { default as Label } from './Label.astro';
 export { default as Paginator } from './Paginator.astro';
-export { default as Pagesearch} from './Pagesearch.astro'
-export { default as Search } from './Search.astro';
 export { default as Separator } from './Separator.astro';
 export { default as SeriesPanel } from './SeriesPanel.astro';
 export { default as SkipLink } from './SkipLink.astro';
-export { default as SocialList } from './SocialList.astro';
 export { default as ThemeProvider } from './ThemeProvider.astro';
 export { default as ThemeToggle } from './ThemeToggle.astro';
 export { default as BackToTop} from './BackToTop.astro'

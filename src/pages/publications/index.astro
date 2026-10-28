@@ -22,6 +22,30 @@ const papers = Object.values(bibModules)
   .sort((a, b) => Number(b.year) - Number(a.year));
 
 const allTags = [...new Set(papers.flatMap(paper => paper.tags))].sort();
+
+type SubmittedPaper = {
+  authors: string;
+  title: string;
+  status: string;
+  url?: string;
+};
+
+// Submitted / Preprints：直接写死在页面里的静态列表。
+// 需要补充内容时，按下面注释的示例格式往数组里加条目即可。
+const submittedPreprints: SubmittedPaper[] = [
+   {
+     authors: "Cui Xiangyang and Lu Wang",
+     title: "MJO Modulation of Northern Hemisphere Subtropical Jets: A Coherent Sequence of Branch-Dependent Responses",
+     status: "Submitted to Journal of Climate.",
+     url: "",
+   },
+   {
+     authors: "Cui Xiangyang and Lu Wang",
+     title: "Predictability of the North Pacific Jet during Extended Boreal Winter in Subseasonal-to-Seasonal Reforecast",
+     status: "In preparation.",
+     url: "",
+   },
+];
 ---
 
 <PageLayout meta={meta}>
@@ -63,19 +87,49 @@ const allTags = [...new Set(papers.flatMap(paper => paper.tags))].sort();
     </div>
   )}
 */}
-  <!-- 文献列表容器（用于动态筛选） -->
-  <div id="papers-list">
-    {papers.map((paper, idx) => (
-      <div 
-        class="paper-item"
-        data-search={[paper.title, paper.year, paper.authors, paper.abstract, paper.tags.join(' ')].join(' ').toLowerCase()}
-        data-tags={paper.tags.join(',')}
-        data-year={paper.year}
-      >
-        <PaperCard {...paper} />
-      </div>
-    ))}
-  </div>
+  <!-- Submitted / Preprints -->
+  <section id="submitted-preprints" class="mb-10 w-full text-left">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4 pl-3 border-l-4 border-[#a83232] dark:text-[#D1D5DB] dark:border-yellow-400"> Submitted / Preprints</h2>
+    {submittedPreprints.length === 0 && (
+      <p class="text-muted">（暂无内容，待补充）</p>
+    )}
+    <ul class="space-y-3 pl-6 list-disc marker:text-base-content">
+      {submittedPreprints.map((paper) => (
+        <li class="leading-relaxed">
+          <span class="text-lg leading-relaxed text-base-content dark:text-base-content font-semibold">{paper.authors}</span>
+          <span class="text-lg leading-relaxed text-base-content dark:text-base-content font-semibold">. </span>
+          <span class="text-lg leading-relaxed text-base-content dark:text-base-content font-semibold">{paper.title}</span>
+          <span class="text-lg leading-relaxed text-base-content dark:text-base-content font-semibold">. </span>
+          <span class="text-lg leading-relaxed text-base-content dark:text-base-content font-semibold italic">{paper.status}</span>
+          {paper.url && (
+            <>
+              <span class="text-muted"> · </span>
+              <a class="break-all text-accent-two hover:underline" href={paper.url} target="_blank" rel="noopener noreferrer">{paper.url}</a>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Refereed Publications -->
+  <section id="refereed-publications" class="mb-10">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4 pl-3 border-l-4 border-[#a83232] dark:text-[#D1D5DB] dark:border-yellow-400">Refereed Publications</h2>
+
+    <!-- 文献列表容器（用于动态筛选） -->
+    <div id="papers-list">
+      {papers.map((paper, idx) => (
+        <div 
+          class="paper-item"
+          data-search={[paper.title, paper.year, paper.authors, paper.abstract, paper.tags.join(' ')].join(' ').toLowerCase()}
+          data-tags={paper.tags.join(',')}
+          data-year={paper.year}
+        >
+          <PaperCard {...paper} />
+        </div>
+      ))}
+    </div>
+  </section>
 </PageLayout>
 
 <style is:global>
