@@ -50,7 +50,7 @@ const allTags = [...new Set(papers.flatMap(paper => paper.tags))].sort();
   </div>
 
   <!-- 标签栏 -->
-  {allTags.length > 0 && (
+{/*  {allTags.length > 0 && (
     <div class="tags-filter mb-6 flex flex-wrap gap-2 font-semibold" id="tag-filter-bar">
       <button type="button" class="tag-filter-btn" data-tag="" aria-label="Show all">
         <Badge variant="large" title="All" class="font-bold"/>
@@ -62,7 +62,7 @@ const allTags = [...new Set(papers.flatMap(paper => paper.tags))].sort();
       ))}
     </div>
   )}
-
+*/}
   <!-- 文献列表容器（用于动态筛选） -->
   <div id="papers-list">
     {papers.map((paper, idx) => (
@@ -93,7 +93,7 @@ const allTags = [...new Set(papers.flatMap(paper => paper.tags))].sort();
       font-size: 1rem;
     }
 </style>
-
+{/*
 <script>
   const input = document.getElementById('post-search');
   const papersContainer = document.getElementById('papers-list');
@@ -178,3 +178,4 @@ const allTags = [...new Set(papers.flatMap(paper => paper.tags))].sort();
     updateFilter();
   }
 </script>
+*/}
