@@ -1,13 +1,11 @@
 ---
-import { Collapse } from '../../components'
-import PageLayout from '../../layouts/Base.astro'
-
-const headings = [
-  { depth: 2, slug: 'Journals', text: 'Journals' },
-  { depth: 2, slug: 'Data', text: 'Data' },
-  { depth: 2, slug: 'Special-links', text: 'Special Links' }
-]
+import JournalLinks from "@/components/JournalLinks.astro";
+import PageLayout from "@/layouts/Base.astro";
 ---
 
-<PageLayout meta={{ title: 'Links' }}>
+<PageLayout meta={{ title: "Links" }}>
+  <h1 class="title mb-6">Links</h1>
+  <div class="w-full max-w-3xl">
+    <JournalLinks />
+  </div>
 </PageLayout>

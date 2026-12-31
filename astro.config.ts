@@ -1,16 +1,15 @@
-import fs from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import sharp from "sharp";
 import { fileURLToPath } from "node:url";
-import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
 import icon from "astro-icon";
 import robotsTxt from "astro-robots-txt";
-import webmanifest from "astro-webmanifest";
-import { defineConfig, envField } from "astro/config";
+import { defineConfig } from "astro/config";
 import { siteConfig } from "./src/site.config";
-import pagefind from 'astro-pagefind';
-import remarkMath from 'remark-math'
-import rehypeKatex from 'rehype-katex'
+import pagefind from "astro-pagefind";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 // Remark plugins
 import remarkDirective from "remark-directive"; /* handle ::: directives as nodes */
 import { remarkAdmonitions } from "./src/plugins/remark-admonitions"; /* add admonitions */
@@ -20,19 +19,10 @@ import { remarkReadingTime } from "./src/plugins/remark-reading-time";
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeUnwrapImages from "rehype-unwrap-images";
 
-import rehypePrettyCode from "rehype-pretty-code";
-import {
-  transformerMetaHighlight,
-  transformerNotationDiff,
-} from "@shikijs/transformers";
-
 // https://astro.build/config
 export default defineConfig({
   site: "https://xyangcui.github.io",
   base: "/",
-  image: {
-    domains: ["webmention.io"],
-  },
   integrations: [
     icon(),
     tailwind({
@@ -40,54 +30,57 @@ export default defineConfig({
       nesting: true,
     }),
     sitemap(),
-    mdx(),
     robotsTxt(),
-    webmanifest({
-      // See: https://github.com/alextim/astro-lib/blob/main/packages/astro-webmanifest/README.md
-      /**
-       * required
-       **/
-      name: siteConfig.title,
-      /**
-       * optional
-       **/
-      // short_name: "Astro_Citrus",
-      description: siteConfig.description,
-      lang: siteConfig.lang,
-      icon: "public/icon.svg", // the source for generating favicon & icons
-      icons: [
-        {
-          src: "icons/apple-touch-icon.png", // used in src/components/BaseHead.astro L:26
-          sizes: "180x180",
-          type: "image/png",
-        },
-        {
-          src: "icons/icon-192.png",
-          sizes: "192x192",
-          type: "image/png",
-        },
-        {
-          src: "icons/icon-512.png",
-          sizes: "512x512",
-          type: "image/png",
-        },
-      ],
-      start_url: "/",
-      background_color: "#1d1f21",
-      theme_color: "#2bbc8a",
-      display: "standalone",
-      config: {
-        insertFaviconLinks: false,
-        insertThemeColorMeta: false,
-        insertManifestLink: false,
-      },
-    }),
     pagefind(),
+    {
+      name: "site-icons",
+      hooks: {
+        "astro:build:done": async ({ dir }) => {
+          await mkdir(new URL("icons/", dir), { recursive: true });
+          const icons = [
+            { src: "icons/apple-touch-icon.png", size: 180 },
+            { src: "icons/icon-192.png", size: 192 },
+            { src: "icons/icon-512.png", size: 512 },
+          ];
+          for (const { src, size } of [
+            ...icons,
+            { src: "favicon-32x32.png", size: 32 },
+          ]) {
+            await sharp("public/icon.svg", { density: 512 })
+              .resize(size, size, { fit: "contain", background: "transparent" })
+              .png()
+              .toFile(fileURLToPath(new URL(src, dir)));
+          }
+          await writeFile(
+            new URL("manifest.webmanifest", dir),
+            JSON.stringify({
+              name: siteConfig.title,
+              description: siteConfig.description,
+              lang: siteConfig.lang,
+              icons: icons.map(({ src, size }) => ({
+                src,
+                sizes: `${size}x${size}`,
+                type: "image/png",
+              })),
+              start_url: "/",
+              background_color: "#1d1f21",
+              theme_color: "#2bbc8a",
+              display: "standalone",
+            }),
+          );
+        },
+      },
+    },
   ],
   markdown: {
     syntaxHighlight: false,
 
-    remarkPlugins: [remarkMath, remarkReadingTime, remarkDirective, remarkAdmonitions],
+    remarkPlugins: [
+      remarkMath,
+      remarkReadingTime,
+      remarkDirective,
+      remarkAdmonitions,
+    ],
     remarkRehype: {
       footnoteLabelProperties: {
         className: [""],
@@ -96,9 +89,8 @@ export default defineConfig({
     },
 
     rehypePlugins: [
-
       rehypeKatex,
-      
+
       [
         rehypeExternalLinks,
         {
@@ -107,74 +99,22 @@ export default defineConfig({
         },
       ],
 
-      [
-        rehypePrettyCode,
-        {
-          theme: {
-            light: "rose-pine-dawn", // after changing the theme, the server needs to be restarted
-            dark: "rose-pine", // after changing the theme, the server needs to be restarted
-          },
-
-          transformers: [transformerNotationDiff(), transformerMetaHighlight()],
-        },
-      ],
-      rehypeUnwrapImages
+      rehypeUnwrapImages,
     ],
   },
   // https://docs.astro.build/en/guides/prefetch/
   prefetch: true,
-  // ! Please remember to replace the following site property with your own domain
   vite: {
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
       },
     },
-    build: {
-      sourcemap: true, // Source maps generation
-    },
     optimizeDeps: {
       exclude: ["@resvg/resvg-js"],
     },
-    plugins: [rawFonts([".ttf", ".woff"])],
-  },
-  env: {
-    schema: {
-      WEBMENTION_API_KEY: envField.string({
-        context: "server",
-        access: "secret",
-        optional: true,
-      }),
-      WEBMENTION_URL: envField.string({
-        context: "client",
-        access: "public",
-        optional: true,
-      }),
-      WEBMENTION_PINGBACK: envField.string({
-        context: "client",
-        access: "public",
-        optional: true,
-      }),
-    },
   },
   server: {
-    // port: 1234,
     host: true,
   },
 });
-
-function rawFonts(ext: string[]) {
-  return {
-    name: "vite-plugin-raw-fonts",
-    // @ts-expect-error:next-line
-    transform(_, id) {
-      if (ext.some((e) => id.endsWith(e))) {
-        const buffer = fs.readFileSync(id);
-        return {
-          code: `export default ${JSON.stringify(buffer)}`,
-          map: null,
-        };
-      }
-    },
-  };
-}

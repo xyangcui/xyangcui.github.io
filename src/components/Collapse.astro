@@ -1,5 +1,4 @@
 ---
-import { cn } from "../utils";
 
 interface Props {
   class?: string;
@@ -11,7 +10,7 @@ const { class: className, title, ...props } = Astro.props;
 
 <collapse-component class="group/expand">
   <div
-    class={cn("expand-shell rounded-xl border px-3 my-4 sm:px-4", className)}
+    class:list={["expand-shell rounded-xl border px-3 my-4 sm:px-4", className]}
     {...props}
   >
     <slot name="before" />

@@ -1,7 +1,4 @@
-import SFProRoundedBold from "@/assets/fonts/SF-Pro-Rounded-Bold.latin.base.ttf";
-import SFProRoundedSemibold from "@/assets/fonts/SF-Pro-Rounded-Semibold.latin.base.ttf";
-import SFProRoundedMedium from "@/assets/fonts/SF-Pro-Rounded-Medium.latin.base.ttf";
-import SFProRoundedRegular from "@/assets/fonts/SF-Pro-Rounded-Regular.latin.base.ttf";
+import { readFileSync } from "node:fs";
 import { getAllPosts } from "@/content/post/post";
 import { siteConfig } from "@/site.config";
 import { getFormattedDate } from "@/utils/date";
@@ -14,26 +11,26 @@ const ogOptions: SatoriOptions = {
   // debug: true,
   fonts: [
     {
-      data: Buffer.from(SFProRoundedRegular),
+      data: readFileSync("src/assets/fonts/SF-Pro-Rounded-Regular.latin.base.ttf"),
       name: "SF Pro Rounded",
       style: "normal",
       weight: 400,
     },
-	
+
     {
-      data: Buffer.from(SFProRoundedMedium),
+      data: readFileSync("src/assets/fonts/SF-Pro-Rounded-Medium.latin.base.ttf"),
       name: "SF Pro Rounded",
       style: "normal",
       weight: 500,
     },
     {
-      data: Buffer.from(SFProRoundedSemibold),
+      data: readFileSync("src/assets/fonts/SF-Pro-Rounded-Semibold.latin.base.ttf"),
       name: "SF Pro Rounded",
       style: "normal",
       weight: 600,
     },
     {
-      data: Buffer.from(SFProRoundedBold),
+      data: readFileSync("src/assets/fonts/SF-Pro-Rounded-Bold.latin.base.ttf"),
       name: "SF Pro Rounded",
       style: "normal",
       weight: 700,
@@ -118,16 +115,16 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export async function GET(context: APIContext) {
   const { pubDate, title } = context.props as Props;
-  const postDate = getFormattedDate(pubDate, {
+  const postDate = pubDate ? getFormattedDate(pubDate, {
     month: "long",
     weekday: "long",
-  });
+  }) : "";
   const svg = await satori(markup(title, postDate), ogOptions);
 
   // Проверяем, запрашивает ли пользователь PNG
   if (context.url.pathname.endsWith(".png")) {
     const png = new Resvg(svg).render().asPng();
-    return new Response(png, {
+    return new Response(new Uint8Array(png), {
       headers: {
         "Cache-Control": "public, max-age=31536000, immutable",
         "Content-Type": "image/png",
@@ -151,24 +148,16 @@ export async function GET(context: APIContext) {
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();
-  return posts
-    .filter(({ data }) => !data.ogImage)
-    .flatMap((post) => {
-      return [
-        {
-          params: { slug: post.id, ext: "png" },
-          props: {
-            pubDate: post.data.updatedDate ?? post.data.publishDate,
-            title: post.data.title,
-          },
-        },
-        {
-          params: { slug: post.id, ext: "svg" },
-          props: {
-            pubDate: post.data.updatedDate ?? post.data.publishDate,
-            title: post.data.title,
-          },
-        },
-      ];
-    });
+  return [
+    {
+      params: { slug: "site", ext: "png" },
+      props: { title: siteConfig.description, pubDate: null },
+    },
+    ...posts.filter(({ data }) => !data.ogImage).flatMap(({ id, data }) =>
+      ["png", "svg"].map((ext) => ({
+        params: { slug: id, ext },
+        props: { title: data.title, pubDate: data.updatedDate ?? data.publishDate },
+      })),
+    ),
+  ];
 }

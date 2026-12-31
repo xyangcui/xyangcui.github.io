@@ -1,7 +1,6 @@
 ---
-import {Button} from "../components";
+import Button from "./Button.astro";
 interface Props {
-    class?: string;
     title: string;
     authors: string;
     year: string;
@@ -11,8 +10,7 @@ interface Props {
     bibtex: string;
 }
 
-const { class: className, title, authors, year, journal, abstract, doi, bibtex, ...props } = Astro.props;
-const myNames = ["Cui Xiangyang", "Xiangyang Cui", "Cui, X. Y.", "X. Y., Cui"];
+const { title, authors, year, journal, abstract, doi, bibtex } = Astro.props;
 
 let authorsHtml = authors;
 const myNamesPattern = /(Cui Xiangyang|Xiangyang Cui)/gi;
@@ -20,11 +18,11 @@ authorsHtml = authorsHtml.replace(myNamesPattern, `<strong class="font-bold text
 
 ---
 
-<details style="w-full max-w-[850px];" 
-         class="border border-slate-200/60 rounded-2xl p-5 
+<details style="w-full max-w-[850px];"
+         class="border border-slate-200/60 rounded-2xl p-5
                 bg-white/75
                 dark:border-[#36505A]/70 dark:bg-[#19333E]/75
-                backdrop-blur-sm shadow-[0_8px_30px_rgba(30,60,80,0.05)] transition-all duration-200 
+                backdrop-blur-sm shadow-[0_8px_30px_rgba(30,60,80,0.05)] transition-all duration-200
                 hover:-translate-y-0.5 hover:border-red-200/60 hover:shadow-[0_14px_40px_rgba(30,60,80,0.09)]
                 dark:hover:border-[#F0D36A]/25 dark:hover:shadow-black/20">
     <summary class="collapse-title">
@@ -48,9 +46,9 @@ authorsHtml = authorsHtml.replace(myNamesPattern, `<strong class="font-bold text
             </svg>
             DOI
         </Button>
-        
-        <Button class="btn btn-sm copy-bib-btn rounded-full font-bold dark:text-[#D1D5DB]" title="Copy BibTeX" copy-bin-btn data-bibtex={bibtex}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 24 24" 
+
+        <Button as="button" type="button" class="btn btn-sm copy-bib-btn rounded-full font-bold dark:text-[#D1D5DB]" title="Copy BibTeX" copy-bin-btn data-bibtex={bibtex}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.3em" height="1.3em" fill="currentColor" viewBox="0 0 24 24"
             style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: '4px' }}>
                 <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
             </svg>

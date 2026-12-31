@@ -12,11 +12,11 @@ export function generateToc(headings: readonly MarkdownHeading[]): TocItem[] {
     const heading: TocItem = { ...h, subheadings: [] }
     // Find the correct parent in the stack.
     // The parent is the last item on the stack with a depth less than the current heading.
-    while (stack[stack.length - 1].depth >= heading.depth) {
+    while (stack.length > 1 && stack[stack.length - 1]!.depth >= heading.depth) {
       stack.pop()
     }
     // Add the new heading as a child of the correct parent.
-    stack[stack.length - 1].subheadings.push(heading)
+    (stack.at(-1) ?? root).subheadings.push(heading)
     // Push the new heading onto the stack, making it the current deepest heading.
     stack.push(heading)
   })

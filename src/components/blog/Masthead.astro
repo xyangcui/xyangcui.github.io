@@ -1,68 +1,37 @@
 ---
 import { Image } from "astro:assets";
-import { type CollectionEntry, getCollection } from "astro:content";
+import { type CollectionEntry } from "astro:content";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { Icon } from "astro-icon/components";
 import Badge from '@/components/Badge.astro';
 import Separator from "../Separator.astro";
 
 interface Props {
+	hasHeadings: boolean;
 	content: CollectionEntry<"post">;
 }
 
-const {
-	content,
-
-} = Astro.props;
-
-// console.log("data:", data); // Debug
-// console.log("headings:", content.rendered?.metadata?.headings); // Debug
-// console.log("Post frontmatter:", content.rendered?.metadata?.frontmatter); // Debug
-
+const { content, hasHeadings } = Astro.props;
 const dateTimeOptions: Intl.DateTimeFormatOptions = {
 	month: "long",
 };
 
-const postSeries = content.data.seriesId
-    ? await getCollection("series")
-          .then(series => series.find(s => s.id === content.data.seriesId))
-          .catch(err => {
-            console.error("Failed to find series:", err);
-            return null;
-          })
-    : null;
 ---
 
 <div class="md:sticky md:top-8 md:z-10 flex items-end">
 	{
-		postSeries ? (
+		hasHeadings && (
 			<button
-				id="toggle-panel"
-				class="hidden md:flex mr-2 h-8 w-8 items-center bg-accent-base/10 flex-shrink-0 justify-center rounded-lg text-accent-base hover:brightness-110"
-				aria-label="Toggle Series Panel"
-				aria-controls="series-panel"
-			>
-				{/*
-				<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="hugeicons:sidebar-left" />
-				*/}
-				<Icon aria-hidden="true" class="flex-shrink-0 h-6 w-6" focusable="false" name="solar:notes-bold" />
-			</button>
-		) : null 
-	}
-
-	{
-		!!(content.rendered?.metadata?.headings as unknown[] | undefined)?.length && (
-			<button
-				id="toggle-toc"
+				id="toggle-toc" aria-controls="toc-panel" aria-expanded="true"
 				class="hidden md:flex h-8 w-8 items-center flex-shrink-0 bg-accent-base/10 justify-center rounded-lg text-accent-base hover:brightness-110"
 				aria-label="Table of Contents"
-			>	
+			>
 				<Icon aria-hidden="true" class="h-6 w-6" focusable="false" name="solar:clipboard-list-bold" />
 			</button>
 		)
 	}
 
-	<h1 
+	<h1
 		class="title ml-2 md:sticky md:top-4 md:z-20 line-clamp-none md:line-clamp-1 md:max-w-[calc(100%-10rem)]"
 		title={content.data.title}
 		data-pagefind-body
@@ -108,7 +77,7 @@ const postSeries = content.data.seriesId
 	)
 }
 
-<p 
+<p
 	class="mt-4 text-[17px] leading-7 text-zinc-700 dark:text-zinc-300"
 	data-pagefind-body
 >
@@ -119,7 +88,7 @@ const postSeries = content.data.seriesId
 	{/* Tags */}
 	{
 		content.data.tags?.length ? (
-			<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:tag-line-duotone" />	
+			<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:tag-line-duotone" />
 			<>
 				{content.data.tags.map((tag) => (
 					<a aria-label={`View all posts with the tag: ${tag}`} href={`/tags/${tag}`}>
@@ -130,27 +99,6 @@ const postSeries = content.data.seriesId
 		) : (
 			<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-lightest" focusable="false" name="solar:tag-line-duotone" />
 			<span class="text-sm text-lightest">No tags</span>
-		)
-	}
-
-	{/* Series */}
-	{
-		postSeries ? (
-			<div class="flex items-center gap-2">
-				<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-accent-base" focusable="false" name="solar:notes-line-duotone" />
-				<a 
-					aria-label={`About ${postSeries.data.title} series`} 
-					href={`/series/${postSeries.id}`}
-					class="flex items-center gap-2 flex-wrap"
-				>
-					<Badge variant="accent-base" showHash={false} title={postSeries.data.title} />
-				</a>
-			</div>	
-		) : (
-			<div class="flex items-center gap-2">
-				<Icon aria-hidden="true" class="flex-shrink-0 inline-block h-6 w-6 text-lightest" focusable="false" name="solar:notes-line-duotone" />
-				<span class="text-sm text-lightest">Not in series</span>
-			</div>
 		)
 	}
 </div>

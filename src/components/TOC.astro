@@ -31,10 +31,6 @@ const toc = generateToc(headings)
 </toc-heading>
 
 <script>
-  // This script tag is useful only if you want to display the TOC alongside the blog post...
-  // ... and highlight the section that the user is currently reading through.
-  // Feel free to remove this tag if you don't need this type of functionality.
-
   interface TOCLink {
     element: HTMLAnchorElement
     progressBar: HTMLElement
@@ -75,7 +71,7 @@ const toc = generateToc(headings)
 
       this.headings.forEach((el, index) => {
         const nextHeadingTop = this.headings[index + 1]?.offsetTop || postOffset
-        const range = [el.offsetTop - pageOffset, nextHeadingTop - pageOffset - el.offsetHeight]
+        const range = [el.offsetTop - pageOffset, nextHeadingTop - pageOffset - el.offsetHeight] as const
         const progress = (windowHeight - range[0]) / (range[1] - range[0])
 
         this.headingProgress[el.id] = {
@@ -85,19 +81,20 @@ const toc = generateToc(headings)
       })
 
       this.tocLinks.forEach(({ element: el, progressBar: bar, slug }, i) => {
-        const { inView, progress } = this.headingProgress[slug]
-        if (this.headingProgress[slug]) {
+        const state = this.headingProgress[slug]
+        if (state) {
+          const { inView, progress } = state
           el.classList.toggle('highlight', inView)
           el.classList.toggle('highlight-bg-translucent', inView)
           el.classList.toggle(
             'rounded-t-2xl',
-            inView && (i === 0 || !this.headingProgress[this.tocLinks[i - 1]?.slug].inView)
+            inView && (i === 0 || !this.headingProgress[this.tocLinks[i - 1]?.slug ?? '']?.inView)
           )
           el.classList.toggle(
             'rounded-b-2xl',
             inView &&
               (i === this.tocLinks.length - 1 ||
-                !this.headingProgress[this.tocLinks[i + 1]?.slug].inView)
+                !this.headingProgress[this.tocLinks[i + 1]?.slug ?? '']?.inView)
           )
           bar.classList.toggle('is-read', !inView && progress === 1)
           bar.classList.toggle('highlight-bg', inView)
@@ -107,29 +104,14 @@ const toc = generateToc(headings)
     }
 
     connectedCallback() {
-      // Smooth scroll
-      this.tocLinks.forEach((link) => {
-        link.element.addEventListener('click', (e) => {
-          e.preventDefault()
-          // Push the history to add the hash at the end of the URL
-          const directHeading = this.headings.find((heading) => heading.id === link.slug)
-          if (directHeading) {
-            // Push the history to add the hash at the end of the URL
-            history.pushState(
-              null,
-              directHeading.textContent || '',
-              link.element.getAttribute('href')
-            )
-            directHeading.scrollIntoView({ behavior: 'smooth' })
-          } else {
-            console.warn(`No heading found for slug: ${link.slug}`)
-          }
-        })
-      })
-
-      // Initial first and listen to scroll event
-      setInterval(this.updatePositionAndStyle, 100)
+      this.updatePositionAndStyle()
+      window.addEventListener('resize', this.updatePositionAndStyle)
       window.addEventListener('scroll', this.updatePositionAndStyle)
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener('resize', this.updatePositionAndStyle)
+      window.removeEventListener('scroll', this.updatePositionAndStyle)
     }
   }
 

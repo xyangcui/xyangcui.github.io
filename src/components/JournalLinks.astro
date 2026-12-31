@@ -1,0 +1,22 @@
+---
+import Collapse from "./Collapse.astro";
+import { amsjournals, agujournals, springerjournals } from "@/content/links/journals";
+
+const groups = [
+  { title: "American Meteorological Society Journals", journals: amsjournals },
+  { title: "American Geophysical Union Journals", journals: agujournals },
+  { title: "Springer Nature Journals", journals: springerjournals },
+];
+---
+
+{groups.map(({ title, journals }) => (
+  <Collapse title={title} class="text-xl font-bold rounded-xl p-2">
+    <div class="flex flex-col gap-y-2 text-base">
+      {journals.map((journal) => (
+        <a href={journal.url} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">
+          {journal.title}
+        </a>
+      ))}
+    </div>
+  </Collapse>
+))}
